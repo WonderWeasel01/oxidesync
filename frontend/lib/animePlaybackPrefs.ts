@@ -1,9 +1,15 @@
-/** Anime playback prefs (subtitles + auto-skip) for anime-focused stream plugins. */
+/**
+ * Shared playback prefs.
+ * - `subtitles` → anime stream plugins
+ * - `skipIntro` / `skipOutro` → intro-skip companion plugins (e.g. TheIntroDB)
+ */
 
 export type AnimePlaybackPrefs = {
   /** Soft-subs on (embed captions toggle when supported). */
   subtitles: boolean;
+  /** Auto-jump past intro when marks exist (intro-skip plugins). */
   skipIntro: boolean;
+  /** Auto-jump past end credits / outro when marks exist (intro-skip plugins). */
   skipOutro: boolean;
 };
 

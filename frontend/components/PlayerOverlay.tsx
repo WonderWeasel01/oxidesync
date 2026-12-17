@@ -71,7 +71,7 @@ interface PlayerOverlayProps {
   castVideoRef?: React.RefObject<HTMLVideoElement | null>;
   /** Absolute media URL Chromecast receivers can fetch (optional). */
   castMediaUrl?: string | null;
-  /** Chips above the progress bar (e.g. Send to TV). */
+  /** Optional chips above the progress bar. */
   aboveSeekControls?: React.ReactNode;
   emptyStateContent?: React.ReactNode;
   /** overlay = fade on video (party). below = bar under video (solo desktop, still auto-hides). */

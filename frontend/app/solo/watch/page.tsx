@@ -1248,7 +1248,7 @@ export default function SoloWatchPage() {
                           null,
                       }
                 }
-                aboveSeekControls={
+                extraRightControls={
                   showWatchExtras && !browsingCatalog ? (
                     <SoloWatchExtras
                       playing={playing}
