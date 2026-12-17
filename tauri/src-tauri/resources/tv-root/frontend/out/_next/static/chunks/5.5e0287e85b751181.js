@@ -1,1 +1,0 @@
-"use strict";(self.webpackChunk_N_E=self.webpackChunk_N_E||[]).push([[5],{2005:(e,n,s)=>{s.d(n,{open:()=>l});var a=s(8267);async function l(e,n){await (0,a.lA)("plugin:shell|open",{path:e,with:n})}}}]);
