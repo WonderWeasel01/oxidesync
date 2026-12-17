@@ -279,7 +279,10 @@ export default function SoloWatchPage() {
     setCatalogDurationSec(0);
     resumedRef.current = false;
     lastSaveRef.current = 0;
-    suppressProgressRef.current = false;
+    // Stay suppressed until onTimeUpdate accepts a trusted early playhead.
+    // Clearing suppress here let the previous episode's end clock mark the
+    // next episode as finished before the timer reset painted.
+    suppressProgressRef.current = true;
     progressGateRef.current = true;
     progressGateAtRef.current = Date.now();
     expectResumeRef.current = route.t > 5 ? route.t : 0;
@@ -516,18 +519,25 @@ export default function SoloWatchPage() {
   const showWatchExtras = Boolean(route.media && route.id);
 
   const saveProgress = useCallback(
-    (currentTime: number, duration: number, force = false) => {
+    (
+      currentTime: number,
+      duration: number,
+      force = false,
+      opts?: { updateUi?: boolean; bypassSuppress?: boolean }
+    ) => {
       const item = detailRef.current;
       if (!item || !route.media || !route.id) return;
       if (item.media_type !== route.media || Number(item.id) !== route.id) {
         return;
       }
-      if (suppressProgressRef.current) return;
+      if (suppressProgressRef.current && !opts?.bypassSuppress) return;
       if (activeKeyRef.current !== titleKey) return;
       if (!Number.isFinite(currentTime) || currentTime < 0) return;
 
       progressRef.current = { currentTime, duration };
-      setTick({ currentTime, duration });
+      if (opts?.updateUi !== false) {
+        setTick({ currentTime, duration });
+      }
       upsertContinueWatching({
         item,
         season: route.season,
@@ -543,9 +553,10 @@ export default function SoloWatchPage() {
 
   const onTimeUpdate = useCallback(
     (currentTime: number, duration: number) => {
-      if (suppressProgressRef.current) return;
       if (activeKeyRef.current !== titleKey) return;
       if (!Number.isFinite(currentTime) || currentTime < 0) return;
+      // Stale clock from the previous embed (past known duration).
+      if (duration > 60 && currentTime > duration + 45) return;
 
       // Drop late end-of-previous-episode ticks that arrive after next/prev.
       if (progressGateRef.current) {
@@ -556,11 +567,14 @@ export default function SoloWatchPage() {
         const earlyPlayhead =
           currentTime <= 120 ||
           (duration > 60 && currentTime / duration < 0.35);
-        const gateTimedOut = gatedFor > 10_000;
+        const gateTimedOut = gatedFor > 12_000;
         if (!nearResume && !earlyPlayhead && !gateTimedOut) {
           return;
         }
         progressGateRef.current = false;
+        suppressProgressRef.current = false;
+      } else if (suppressProgressRef.current) {
+        return;
       }
 
       progressRef.current = { currentTime, duration };
@@ -659,9 +673,18 @@ export default function SoloWatchPage() {
         if (!resolved) return;
         // Only flush real progress when offering next — never fabricate 100%
         // or stamp "Watched" while the user is still on this episode.
-        if (opts?.markFinished) {
+        if (
+          opts?.markFinished &&
+          !suppressProgressRef.current &&
+          !progressGateRef.current
+        ) {
           const { currentTime, duration } = progressRef.current;
-          if (currentTime > 5) saveProgress(currentTime, duration, true);
+          if (
+            currentTime > 5 &&
+            (duration <= 0 || currentTime <= duration + 45)
+          ) {
+            saveProgress(currentTime, duration, true);
+          }
         }
         setNextOffer(resolved);
       } catch {
@@ -693,7 +716,13 @@ export default function SoloWatchPage() {
     const { currentTime, duration } = progressRef.current;
     const endAt =
       duration > 0 ? Math.max(currentTime, duration) : Math.max(currentTime, 1);
-    if (endAt > 0) saveProgress(endAt, duration > 0 ? duration : endAt, true);
+    // Do not paint the end clock on the UI — the next paint must start at 0:00.
+    if (endAt > 0) {
+      saveProgress(endAt, duration > 0 ? duration : endAt, true, {
+        updateUi: false,
+        bypassSuppress: true,
+      });
+    }
     markEpisodeWatched(
       route.media,
       route.id,
@@ -702,6 +731,12 @@ export default function SoloWatchPage() {
       1
     );
     suppressProgressRef.current = true;
+    progressGateRef.current = true;
+    progressGateAtRef.current = Date.now();
+    expectResumeRef.current = 0;
+    resumedRef.current = false;
+    progressRef.current = { currentTime: 0, duration: 0 };
+    setTick({ currentTime: 0, duration: 0 });
     if (item) {
       upsertContinueWatching({
         item,
@@ -772,10 +807,19 @@ export default function SoloWatchPage() {
   // Intro-skip credits (or Skip Credits action) → show next-episode countdown.
   useEffect(() => {
     if (route.media !== "tv") return;
+    if (suppressProgressRef.current || progressGateRef.current) return;
     if (skipAction?.kind === "intro" || skipAction?.kind === "recap") return;
     if (!inCredits && skipAction?.kind !== "credits") return;
+    // Fresh episode clocks must not inherit “credits” from a stale playhead.
+    if (tick.currentTime < 30) return;
     void offerNextEpisode({ markFinished: true });
-  }, [inCredits, offerNextEpisode, route.media, skipAction?.kind]);
+  }, [
+    inCredits,
+    offerNextEpisode,
+    route.media,
+    skipAction?.kind,
+    tick.currentTime,
+  ]);
 
   // Time-based next episode (works without intro-skip marks). With credits marks we
   // stay conservative; without them we offer in the last ~2 min / 90%.
@@ -783,6 +827,7 @@ export default function SoloWatchPage() {
     if (route.media !== "tv" || nextOffer) return;
 
     const maybeOfferFromClock = () => {
+      if (suppressProgressRef.current || progressGateRef.current) return;
       if (nextDismissedRef.current === titleKey) return;
       if (skipAction?.kind === "intro" || skipAction?.kind === "recap") return;
 
@@ -799,6 +844,8 @@ export default function SoloWatchPage() {
         embedDur
       );
       if (duration < 60 || currentTime < 20) return;
+      // Stale previous-episode clock vs new shorter runtime.
+      if (currentTime > duration + 45) return;
 
       const ratio = currentTime / duration;
       const remaining = duration - currentTime;
