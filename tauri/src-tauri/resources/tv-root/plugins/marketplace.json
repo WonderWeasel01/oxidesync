@@ -1,7 +1,0 @@
-{
-  "schemaVersion": 1,
-  "updatedAt": "2026-12-17",
-  "disclaimer": "Community catalog plugins. Oxidesync does not review, endorse, or warranty third-party stream URLs. Authors own their resolve targets and licenses. Users enable them at their own risk.",
-  "source": "plugins/catalog/*/plugin.json",
-  "plugins": []
-}

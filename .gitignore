@@ -33,6 +33,9 @@ tauri/src-tauri/resources/tv-root/webos/dist/
 tauri/src-tauri/resources/tv-root/plugins/catalog/**
 !tauri/src-tauri/resources/tv-root/plugins/catalog/example-declarative/
 !tauri/src-tauri/resources/tv-root/plugins/catalog/example-declarative/**
+# Synced copies of plugins/marketplace.json + registry.json
+tauri/src-tauri/resources/tv-root/plugins/marketplace.json
+tauri/src-tauri/resources/tv-root/plugins/registry.json
 
 # Uploads / local data
 uploads/
