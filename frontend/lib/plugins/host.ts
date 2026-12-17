@@ -239,6 +239,10 @@ function resolvePluginInstance(
   if (!state.enabled) return null;
   const loaded = loadedPlugins[state.id];
   if (loaded) return loaded;
+  // Module plugins (intro-skip companions, Sub/Dub anime streams, sync players)
+  // must not fall back to resolve-template stubs — those lack resolveSkipSegments
+  // and preferred-server hooks, so Skip Intro / Sub–Dub never appear.
+  if (hasBundledModuleFolder(state.id)) return null;
   if (state.manifest) return createDeclarativePlugin(state.manifest);
   return null;
 }
@@ -538,12 +542,32 @@ export async function installPlugin(
   const list = readInstalled();
   const existing = list.findIndex((p) => p.id === manifest.id);
   const isNewInstall = existing < 0;
+  // Prefer the shipped registry/module manifest when present so Marketplace
+  // resolve stubs do not overwrite playContent / introSkipApiBase / caps.
+  const bundledManifest = hasModule
+    ? getBuiltinManifest(manifest.id) ||
+      BUNDLED_STREAM_MANIFESTS.find((m) => m.id === manifest.id)
+    : undefined;
+  const storedManifest =
+    manifest.builtin && !hasModule
+      ? undefined
+      : bundledManifest
+        ? {
+            ...bundledManifest,
+            // Keep Marketplace branding / resolve listing fields when richer.
+            icon: manifest.icon || bundledManifest.icon,
+            headerBg: manifest.headerBg || bundledManifest.headerBg,
+            description: manifest.description || bundledManifest.description,
+            resolve: manifest.resolve || bundledManifest.resolve,
+            permissions: manifest.permissions || bundledManifest.permissions,
+          }
+        : manifest;
   const next: InstalledPluginState = {
     id: manifest.id,
     enabled: true,
     installedAt: existing >= 0 ? list[existing].installedAt : now,
     // Keep manifest for community installs so Extensions can show author/branding.
-    manifest: manifest.builtin && !hasModule ? undefined : manifest,
+    manifest: storedManifest,
   };
   if (existing >= 0) list[existing] = next;
   else list.push(next);

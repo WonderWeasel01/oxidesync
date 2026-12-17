@@ -1204,7 +1204,7 @@ function WatchRoomInner({ roomId, code }: { roomId: string; code: string }) {
           onQualityChange={playbackQuality.onQualityChange}
           qualityLoading={playbackQuality.qualityLoading}
           emptyStateContent={browsingCatalog ? undefined : emptyVideoPicker}
-          aboveSeekControls={
+          extraRightControls={
             showPartyStreamExtras && partyPlayMeta ? (
               <SoloWatchExtras
                 currentTime={displayCurrentTime}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="TheIntroDB">
+  <rect width="128" height="128" rx="28" fill="#0f172a"/>
+  <path d="M38 34h18v60H38V34zm34 0h18v36c0 14-8 24-22 24-3 0-6 0-8-1l3-14c1 .3 3 .5 4 .5 5 0 8-3 8-10V34z" fill="#38bdf8"/>
+  <circle cx="98" cy="92" r="10" fill="#fbbf24"/>
+</svg>

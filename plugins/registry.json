@@ -19,8 +19,48 @@
         "kind": "builtin",
         "module": "plugins/catalog/cinesrc/module/index.ts",
         "player": "plugins/catalog/cinesrc/module/Player.tsx",
-        "tvResolveProfile": "plugins/catalog/cinesrc/tv-resolve-profile.mjs",
-        "notes": "Custom iframe postMessage sync (cinesrc:command seek / timeupdate) for Oxide +/-10 and progress. Wired via moduleLoaders.ts."
+        "tvResolveProfile": "plugins/catalog/cinesrc/tv-resolve-profile.mjs"
+      }
+    },
+    {
+      "id": "strmcx",
+      "name": "strm.cx",
+      "version": "1.0.0",
+      "description": "Stream anime via strm.cx embeds (AniList / MAL / IMDb / TVDB). Sub and dub.",
+      "author": "MyOtter02",
+      "icon": "/plugins/strmcx.svg",
+      "headerBg": "/plugins/strmcx-header.svg",
+      "homepage": "https://strm.cx/",
+      "repository": "https://github.com/MyOtter02/oxidesync/tree/main/plugins/catalog/strmcx",
+      "license": "MIT",
+      "capabilities": ["play", "tv-proxy", "party-share", "series-next"],
+      "playContent": "anime",
+      "upstreamHosts": ["strm.cx", "www.strm.cx"],
+      "builtin": true,
+      "implementation": {
+        "kind": "builtin",
+        "module": "plugins/catalog/strmcx/module/index.ts",
+        "player": "plugins/catalog/strmcx/module/Player.tsx",
+        "tvResolveProfile": "plugins/catalog/strmcx/tv-resolve-profile.mjs"
+      }
+    },
+    {
+      "id": "theintrodb",
+      "name": "TheIntroDB",
+      "version": "1.0.0",
+      "description": "Skip intros and jump past end credits using community timestamps from TheIntroDB.",
+      "author": "MyOtter02",
+      "icon": "/plugins/theintrodb.svg",
+      "headerBg": "/plugins/theintrodb-header.svg",
+      "homepage": "https://theintrodb.org",
+      "repository": "https://github.com/MyOtter02/oxidesync/tree/main/plugins/catalog/theintrodb",
+      "license": "MIT",
+      "capabilities": ["intro-skip"],
+      "builtin": true,
+      "introSkipApiBase": "https://api.theintrodb.org",
+      "implementation": {
+        "kind": "builtin",
+        "module": "plugins/catalog/theintrodb/module/index.ts"
       }
     }
   ]

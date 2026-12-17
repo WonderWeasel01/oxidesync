@@ -16,3 +16,17 @@ declare module "@oxidesync-plugins/cinesrc/module" {
   export const manifest: StreamPluginManifest;
   export const PLUGIN_ID: string;
 }
+
+declare module "@oxidesync-plugins/strmcx/module" {
+  import type { StreamPlugin, StreamPluginManifest } from "./types";
+  export const plugin: StreamPlugin;
+  export const manifest: StreamPluginManifest;
+  export const PLUGIN_ID: string;
+}
+
+declare module "@oxidesync-plugins/theintrodb/module" {
+  import type { StreamPlugin, StreamPluginManifest } from "./types";
+  export const plugin: StreamPlugin;
+  export const manifest: StreamPluginManifest;
+  export const PLUGIN_ID: string;
+}

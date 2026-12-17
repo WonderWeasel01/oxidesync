@@ -1,6 +1,6 @@
 /**
  * Static import paths for shipped plugin modules (community or core).
- * Bundlers (webpack / Next static export) cannot discover variable-only imports,
+ * Bundlers (Next / webpack static export) cannot discover variable-only imports,
  * so each plugin with a `module/` folder needs one entry here — required for the
  * module to load. Docs: plugins/guides/07-builtin.md
  *
@@ -20,4 +20,8 @@ export const BUNDLED_MODULE_LOADERS: Record<
 > = {
   cinesrc: () =>
     import("@oxidesync-plugins/cinesrc/module") as Promise<LoadedModule>,
+  strmcx: () =>
+    import("@oxidesync-plugins/strmcx/module") as Promise<LoadedModule>,
+  theintrodb: () =>
+    import("@oxidesync-plugins/theintrodb/module") as Promise<LoadedModule>,
 };

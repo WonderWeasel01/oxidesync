@@ -9126,21 +9126,28 @@ html.webos-tv .oxide-pause-overlay-desc {
 .solo-cast-lang {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.3rem;
-  padding: 0.22rem;
+  align-items: stretch;
+  gap: 0;
+  box-sizing: border-box;
+  /* Match .solo-watch-chip (“Send to TV”) height on the transport bar. */
+  min-height: 2.35rem;
+  height: 2.35rem;
+  padding: 0;
   border-radius: 0;
   background: rgb(var(--ox-surface-overlay-rgb) / 0.88);
   border: 1px solid rgb(var(--ox-accent-glow-rgb) / 0.28);
   box-shadow: 0 0 16px rgb(var(--ox-accent-glow-rgb) / 0.12);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  overflow: hidden;
 }
 
 .solo-cast-lang-btn {
   border: 1px solid transparent;
   border-radius: 0;
-  min-height: 2.35rem;
-  padding: 0.45rem 0.75rem;
+  min-height: 0;
+  height: 100%;
+  padding: 0 0.75rem;
   background: transparent;
   color: color-mix(in srgb, var(--ox-text) 62%, transparent);
   font-family: var(--font-orbitron), system-ui, sans-serif;

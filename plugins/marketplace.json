@@ -3,5 +3,58 @@
   "updatedAt": "2026-12-17",
   "disclaimer": "Community catalog plugins. Oxidesync does not review, endorse, or warranty third-party stream URLs. Authors own their resolve targets and licenses. Users enable them at their own risk.",
   "source": "plugins/catalog/*/plugin.json",
-  "plugins": []
+  "plugins": [
+    {
+      "id": "strmcx",
+      "name": "strm.cx",
+      "version": "1.0.0",
+      "description": "Stream anime via strm.cx embeds (AniList / MAL / IMDb / TVDB). Sub and dub.",
+      "author": "MyOtter02",
+      "icon": "/plugins/strmcx.svg",
+      "headerBg": "/plugins/strmcx-header.svg",
+      "homepage": "https://strm.cx/",
+      "repository": "https://github.com/MyOtter02/oxidesync/tree/main/plugins/catalog/strmcx",
+      "license": "MIT",
+      "capabilities": [
+        "play",
+        "tv-proxy",
+        "party-share",
+        "series-next"
+      ],
+      "permissions": [
+        "resolve-https",
+        "embed-frame",
+        "upstream-json"
+      ],
+      "resolve": {
+        "movie": "https://strm.cx/stream/anilist/{id}/1/sub?color=b5a8ff",
+        "tv": "https://strm.cx/stream/anilist/{id}/{episode}/sub?color=b5a8ff"
+      },
+      "playContent": "anime",
+      "builtin": false
+    },
+    {
+      "id": "theintrodb",
+      "name": "TheIntroDB",
+      "version": "1.0.0",
+      "description": "Skip intros and jump past end credits using community timestamps from TheIntroDB.",
+      "author": "MyOtter02",
+      "icon": "/plugins/theintrodb.svg",
+      "headerBg": "/plugins/theintrodb-header.svg",
+      "homepage": "https://theintrodb.org",
+      "repository": "https://github.com/MyOtter02/oxidesync/tree/main/plugins/catalog/theintrodb",
+      "license": "MIT",
+      "capabilities": [
+        "intro-skip"
+      ],
+      "permissions": [
+        "intro-skip-api"
+      ],
+      "resolve": {
+        "movie": "https://api.theintrodb.org/v4/media?type=movie&tmdb_id={id}",
+        "tv": "https://api.theintrodb.org/v4/media?type=tv&tmdb_id={id}&season={season}&episode={episode}"
+      },
+      "builtin": false
+    }
+  ]
 }

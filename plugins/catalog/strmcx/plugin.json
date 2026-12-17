@@ -1,0 +1,27 @@
+{
+  "id": "strmcx",
+  "name": "strm.cx",
+  "version": "1.0.0",
+  "description": "Stream anime via strm.cx embeds (AniList / MAL / IMDb / TVDB). Sub and dub.",
+  "author": "MyOtter02",
+  "icon": "/plugins/strmcx.svg",
+  "headerBg": "/plugins/strmcx-header.svg",
+  "homepage": "https://strm.cx/",
+  "repository": "https://github.com/MyOtter02/oxidesync/tree/main/plugins/catalog/strmcx",
+  "license": "MIT",
+  "capabilities": ["play", "tv-proxy", "party-share", "series-next"],
+  "permissions": ["resolve-https", "embed-frame", "upstream-json"],
+  "playContent": "anime",
+  "upstreamHosts": ["strm.cx", "www.strm.cx"],
+  "resolve": {
+    "movie": "https://strm.cx/stream/anilist/{id}/1/sub?color=b5a8ff",
+    "tv": "https://strm.cx/stream/anilist/{id}/{episode}/sub?color=b5a8ff"
+  },
+  "implementation": {
+    "kind": "module",
+    "module": "plugins/catalog/strmcx/module/index.ts",
+    "player": "plugins/catalog/strmcx/module/Player.tsx",
+    "tvResolveProfile": "plugins/catalog/strmcx/tv-resolve-profile.mjs",
+    "notes": "Module does AniList title search + MessageChannel seek/progress. resolve templates satisfy Marketplace listing."
+  }
+}

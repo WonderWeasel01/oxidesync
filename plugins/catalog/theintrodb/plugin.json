@@ -1,0 +1,24 @@
+{
+  "id": "theintrodb",
+  "name": "TheIntroDB",
+  "version": "1.0.0",
+  "description": "Skip intros and jump past end credits using community timestamps from TheIntroDB.",
+  "author": "MyOtter02",
+  "icon": "/plugins/theintrodb.svg",
+  "headerBg": "/plugins/theintrodb-header.svg",
+  "homepage": "https://theintrodb.org",
+  "repository": "https://github.com/MyOtter02/oxidesync/tree/main/plugins/catalog/theintrodb",
+  "license": "MIT",
+  "capabilities": ["intro-skip"],
+  "permissions": ["intro-skip-api"],
+  "introSkipApiBase": "https://api.theintrodb.org",
+  "resolve": {
+    "movie": "https://api.theintrodb.org/v4/media?type=movie&tmdb_id={id}",
+    "tv": "https://api.theintrodb.org/v4/media?type=tv&tmdb_id={id}&season={season}&episode={episode}"
+  },
+  "implementation": {
+    "kind": "module",
+    "module": "plugins/catalog/theintrodb/module/index.ts",
+    "notes": "Companion intro-skip module. resolve fields are Marketplace listing stubs; resolvePlay returns null."
+  }
+}

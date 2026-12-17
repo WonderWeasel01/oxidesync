@@ -163,7 +163,9 @@ export function SoloWatchExtras({
     }
   };
 
-  const isAudioSwitch = !useAnimePlaybackUi && isSubDub;
+  // Match SoloTvCastBar: Sub/Dub plugins expose the language switch on the
+  // player chrome (not only buried under anime Settings).
+  const isAudioSwitch = isSubDub;
   const audioValue = server === "dub" ? "dub" : "sub";
   const hasChoices = choices.length > 0 || useAnimePlaybackUi;
 

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { AnimePlaybackSettingsModal } from "@/components/solo/AnimePlaybackSettingsModal";
+import { IntroSkipSettingsModal } from "@/components/solo/IntroSkipSettingsModal";
 import { ProgressActionButton } from "@/components/solo/ProgressActionButton";
 import { WarpSecureNetworkPrompt } from "@/components/solo/WarpSecureNetworkPrompt";
 import {
@@ -269,6 +270,7 @@ type MarketplaceCardProps = {
   enabled?: boolean;
   isActive?: boolean;
   animeFocused?: boolean;
+  introSkip?: boolean;
   isStream?: boolean;
   installProgress?: number;
   installElapsed?: number;
@@ -289,6 +291,7 @@ function MarketplacePluginCard({
   enabled,
   isActive,
   animeFocused,
+  introSkip,
   isStream,
   installProgress = 0,
   installElapsed = 0,
@@ -419,7 +422,7 @@ function MarketplacePluginCard({
           </button>
         ) : (
           <>
-            {animeFocused ? (
+            {animeFocused || introSkip ? (
               <button
                 type="button"
                 className="solo-btn-secondary"
@@ -488,6 +491,8 @@ export function PluginManager() {
     null
   );
   const [animeSettingsPlugin, setAnimeSettingsPlugin] =
+    useState<StreamPluginManifest | null>(null);
+  const [introSettingsPlugin, setIntroSettingsPlugin] =
     useState<StreamPluginManifest | null>(null);
   const [pendingRestart, setPendingRestart] = useState<{
     id: string;
@@ -782,6 +787,11 @@ export function PluginManager() {
         pluginName={animeSettingsPlugin?.name}
         onClose={() => setAnimeSettingsPlugin(null)}
       />
+      <IntroSkipSettingsModal
+        open={!!introSettingsPlugin}
+        pluginName={introSettingsPlugin?.name}
+        onClose={() => setIntroSettingsPlugin(null)}
+      />
 
       <div className="solo-plugin-risk-banner" role="note">
         <strong>Third-party extensions</strong>
@@ -851,6 +861,8 @@ export function PluginManager() {
               const enabled = !!state?.enabled;
               const isStream = isStreamProviderManifest(manifest);
               const animeFocused = isAnimeFocusedManifest(manifest);
+              const introSkip =
+                manifest.capabilities?.includes("intro-skip") ?? false;
               const isActive =
                 isStream && !animeFocused && activeId === manifest.id;
               return (
@@ -861,6 +873,7 @@ export function PluginManager() {
                   enabled={enabled}
                   isActive={isActive}
                   animeFocused={animeFocused}
+                  introSkip={introSkip}
                   isStream={isStream}
                   actionError={
                     cardError?.id === manifest.id ? cardError.message : null
@@ -869,7 +882,10 @@ export function PluginManager() {
                   onDisable={() => void disable(manifest.id)}
                   onRemove={() => remove(manifest.id)}
                   onMakeActive={() => void makeActive(manifest.id)}
-                  onSettings={() => setAnimeSettingsPlugin(manifest)}
+                  onSettings={() => {
+                    if (introSkip) setIntroSettingsPlugin(manifest);
+                    else setAnimeSettingsPlugin(manifest);
+                  }}
                 />
               );
             })}

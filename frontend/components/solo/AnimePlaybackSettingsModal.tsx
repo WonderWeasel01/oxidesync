@@ -53,7 +53,7 @@ function ToggleRow({
   );
 }
 
-/** Anime playback settings from Extensions (Sub/Dub + prefs). */
+/** Anime playback settings from Extensions (Sub/Dub + subtitles). */
 export function AnimePlaybackSettingsModal({
   open,
   onClose,
@@ -175,18 +175,6 @@ export function AnimePlaybackSettingsModal({
             label="Subtitles"
             checked={prefs.subtitles}
             onChange={(subtitles) => patch({ subtitles })}
-          />
-
-          <p className="solo-anime-playback-settings-label">Auto skip</p>
-          <ToggleRow
-            label="Skip intro"
-            checked={prefs.skipIntro}
-            onChange={(skipIntro) => patch({ skipIntro })}
-          />
-          <ToggleRow
-            label="Skip outro"
-            checked={prefs.skipOutro}
-            onChange={(skipOutro) => patch({ skipOutro })}
           />
         </div>
       </div>

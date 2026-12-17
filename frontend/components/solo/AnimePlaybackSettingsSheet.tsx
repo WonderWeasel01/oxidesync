@@ -54,7 +54,7 @@ function ToggleRow({
   );
 }
 
-/** Settings sheet for anime playback (audio, subtitles, auto-skip). */
+/** Settings sheet for anime playback (audio + subtitles). */
 export function AnimePlaybackSettingsSheet({
   open,
   audio,
@@ -69,7 +69,10 @@ export function AnimePlaybackSettingsSheet({
   const [prefs, setPrefs] = useState<AnimePlaybackPrefs>(() =>
     getAnimePlaybackPrefs()
   );
-  const audioChoices = listActivePluginServers(pluginId);
+  const listed = listActivePluginServers(pluginId);
+  // Anime Sub/Dub plugins should always expose Prefer first even if the
+  // module is mid-load or the host briefly has an empty server list.
+  const audioChoices = listed.length ? listed : ["sub", "dub"];
 
   useEffect(() => {
     if (!open) {
@@ -190,18 +193,6 @@ export function AnimePlaybackSettingsSheet({
               Change subtitle track…
             </button>
           ) : null}
-
-          <p className="solo-anime-playback-settings-label">Auto skip</p>
-          <ToggleRow
-            label="Skip intro"
-            checked={prefs.skipIntro}
-            onChange={(skipIntro) => patch({ skipIntro })}
-          />
-          <ToggleRow
-            label="Skip outro"
-            checked={prefs.skipOutro}
-            onChange={(skipOutro) => patch({ skipOutro })}
-          />
         </div>
       </div>
     </div>
