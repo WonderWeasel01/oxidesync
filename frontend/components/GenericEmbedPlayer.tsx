@@ -88,6 +88,8 @@ export const GenericEmbedPlayer = forwardRef<
 
   const currentTimeRef = useRef(Math.max(0, initialTime || 0));
   const durationRef = useRef(Math.max(0, estimatedDuration || 0));
+  /** Once the embed reports duration, never re-inflate it with a catalog estimate. */
+  const durationFromEmbedRef = useRef(false);
   const playingRef = useRef(true);
   const lastWallRef = useRef(performance.now());
   /** True while Oxide transport owns the clock after seek/skip (embed often ignores seek). */
@@ -172,12 +174,13 @@ export const GenericEmbedPlayer = forwardRef<
     }
   }, []);
 
-  // Seed once per embed URL; duration can rise later without resetting playhead.
+  // Seed once per embed URL; catalog estimate may rise later until embed reports.
   useEffect(() => {
     if (seededUrlRef.current !== embedUrl) {
       seededUrlRef.current = embedUrl;
       currentTimeRef.current = Math.max(0, initialTime || 0);
       durationRef.current = Math.max(0, estimatedDuration || 0);
+      durationFromEmbedRef.current = false;
       playingRef.current = true;
       hostClockLockRef.current = false;
       hostSeekTargetRef.current = null;
@@ -185,7 +188,10 @@ export const GenericEmbedPlayer = forwardRef<
       emitProgress();
       return;
     }
-    if (estimatedDuration > durationRef.current) {
+    if (
+      !durationFromEmbedRef.current &&
+      estimatedDuration > durationRef.current
+    ) {
       durationRef.current = estimatedDuration;
       emitProgress();
     }
@@ -226,7 +232,9 @@ export const GenericEmbedPlayer = forwardRef<
         if (typeof progress.playing === "boolean" && !hostClockLockRef.current) {
           playingRef.current = progress.playing;
         }
-        if (progress.duration > 0 && progress.duration > durationRef.current) {
+        if (progress.duration > 0) {
+          // Trust the embed even when shorter than a catalog/45‑min estimate.
+          durationFromEmbedRef.current = true;
           durationRef.current = progress.duration;
         }
 

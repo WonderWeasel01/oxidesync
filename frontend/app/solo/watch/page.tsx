@@ -135,14 +135,15 @@ export default function SoloWatchPage() {
   } | null>(null);
   /** Episode/movie runtime in seconds — seeds the progress bar for declarative embeds. */
   const [catalogDurationSec, setCatalogDurationSec] = useState(0);
-  /** Fallback bar length when TMDB runtime is missing (lets scrub/skip move forward). */
+  /**
+   * Soft bar length only when neither the embed nor TMDB has reported a duration.
+   * Never Math.max this with a real duration — a 22‑min episode must not stay at 45.
+   */
   const fallbackDurationSec =
     route.media === "tv" ? 45 * 60 : route.media === "movie" ? 120 * 60 : 0;
-  const transportDurationSec = Math.max(
-    tick.duration,
-    catalogDurationSec,
-    fallbackDurationSec
-  );
+  const knownDurationSec = Math.max(tick.duration, catalogDurationSec);
+  const transportDurationSec =
+    knownDurationSec > 0 ? knownDurationSec : fallbackDurationSec;
   const [serverPickerOpen, setServerPickerOpen] = useState(false);
   const [embedSettingsMode, setEmbedSettingsMode] = useState(false);
   const [embedUrl, setEmbedUrl] = useState<string | null>(null);
@@ -1015,7 +1016,7 @@ export default function SoloWatchPage() {
         // Catalog trailers stay on SoloTitleModal YouTube — not this player.
         interactive={!desktop || embedSettingsMode}
         initialTime={route.t > 5 ? route.t : 0}
-        estimatedDuration={Math.max(catalogDurationSec, fallbackDurationSec)}
+        estimatedDuration={catalogDurationSec > 0 ? catalogDurationSec : 0}
         onPlay={() => {
           markPlaying();
           tryResume();
